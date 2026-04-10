@@ -28,7 +28,7 @@ It features a high-accuracy machine learning model operating entirely locally to
 ### 1. Install Dependencies
 Navigate to the repository folder and install the required modules:
 ```powershell
-pip install pandas scikit-learn nltk fastapi uvicorn pydantic joblib
+pip install -r backend/requirements.txt
 ```
 
 ### 2. Train the Model
