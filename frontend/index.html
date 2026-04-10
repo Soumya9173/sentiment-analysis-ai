@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentiment Analysis AI</title>
+    <!-- Modern Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="background-elements">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <main class="container">
+        <header>
+            <div class="badge">AI-Powered</div>
+            <h1>Sentiment Analysis</h1>
+            <p>Type a sentence and our neural network will predict the underlying emotion.</p>
+        </header>
+
+        <section class="glass-panel">
+            <div class="input-group">
+                <textarea id="text-input" placeholder="e.g. I absolutely loved the movie, it was a masterpiece!" rows="4"></textarea>
+            </div>
+            
+            <button id="analyze-btn" class="glow-btn">
+                <span>Analyze Emotion</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+        </section>
+
+        <section id="result-section" class="result-panel hidden">
+            <h2 class="result-title">Detected Emotion</h2>
+            <div class="emotion-display">
+                <div id="emoji-container" class="emoji">🤔</div>
+                <div id="emotion-text" class="emotion-name">Analyzing...</div>
+            </div>
+        </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
