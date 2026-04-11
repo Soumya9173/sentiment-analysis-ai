@@ -21,9 +21,18 @@ It features a high-accuracy machine learning model operating entirely locally to
 └── train.txt                # Raw training dataset
 ```
 
-## Monitoring & Error Tracking
+## Monitoring & Observability
 
-This project is integrated with **Sentry** for full-stack error tracking and performance monitoring.
+This project is integrated with **Sentry** for full-stack error tracking and performance monitoring, along with structured Python logging.
+
+### Features
+
+| Feature | Description |
+|---|---|
+| **🧠 User Input Tracking** | Every `/predict` call attaches the raw user text as Sentry context via `push_scope`. When an error occurs, you see the exact input that caused it — invaluable for ML debugging. |
+| **📊 Performance Tracing** | `traces_sample_rate=1.0` captures latency for every request. Sentry surfaces slow `/predict` calls and latency spikes automatically. |
+| **📝 Structured Logging** | Python `logging` emits `INFO`-level breadcrumbs (`Prediction requested`, `Prediction result: ...`). Sentry captures these as breadcrumbs alongside errors. |
+| **🛡️ Model Health Guards** | If models fail to load at startup, `sentry_sdk.capture_message()` fires immediately. At runtime, the `/predict` endpoint returns a `503` and alerts Sentry if models are missing. |
 
 ### Setup Environment Variables
 To enable Sentry, create a `.env` file in the `backend/` directory based on the example:
@@ -35,7 +44,9 @@ To enable Sentry, create a `.env` file in the `backend/` directory based on the 
 2. Open `backend/.env` and replace the placeholders with your actual Sentry DSNs.
 
 ### Verification
-You can verify the backend integration by visiting `http://127.0.0.1:8000/sentry-debug`, which will trigger an intentional test error.
+- **Error tracking**: Visit `http://127.0.0.1:8000/sentry-debug` to trigger a test error in Sentry.
+- **Performance**: Make a few `/predict` requests and check the Sentry Performance tab for transaction traces.
+- **Logging**: Watch the terminal for `INFO:main:Prediction requested` and `INFO:main:Prediction result: <label>` log lines.
 
 ## Setup & Installation
 

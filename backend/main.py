@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -8,10 +8,14 @@ import joblib
 import pandas as pd
 import string
 import os
+import logging
 import sentry_sdk
 from dotenv import load_dotenv
 
-import os
+# --- Logging setup ---
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
 load_dotenv(os.path.join(os.path.dirname(__file__), '.env'))
 
 sentry_sdk.init(
@@ -54,13 +58,17 @@ def preprocess_text(text: str) -> str:
 
 # Load models at startup
 MODEL_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'models')
+classifier = None
+vectorizer = None
+label_encoder = None
 try:
     classifier = joblib.load(os.path.join(MODEL_DIR, 'sgd_model.joblib'))
     vectorizer = joblib.load(os.path.join(MODEL_DIR, 'tfidf_vectorizer.joblib'))
     label_encoder = joblib.load(os.path.join(MODEL_DIR, 'label_encoder.joblib'))
-    print("Models loaded successfully.")
+    logger.info("Models loaded successfully.")
 except Exception as e:
-    print(f"Error loading models: {e}")
+    logger.error(f"Error loading models: {e}")
+    sentry_sdk.capture_message(f"Model not loaded properly: {e}", level="error")
 
 class PredictRequest(BaseModel):
     text: str
@@ -70,19 +78,29 @@ class PredictResponse(BaseModel):
 
 @app.post("/predict", response_model=PredictResponse)
 def predict_sentiment(request: PredictRequest):
-    # 1. Preprocess
-    clean_text = preprocess_text(request.text)
-    
-    # 2. Vectorize
-    features = vectorizer.transform([clean_text])
-    
-    # 3. Predict
-    pred_encoded = classifier.predict(features)
-    
-    # 4. Decode
-    pred_label = label_encoder.inverse_transform(pred_encoded)[0]
-    
-    return PredictResponse(sentiment=pred_label)
+    # Guard: ensure models are loaded
+    if not classifier or not vectorizer or not label_encoder:
+        sentry_sdk.capture_message("Model not loaded properly", level="error")
+        raise HTTPException(status_code=503, detail="Models are not loaded. Please try again later.")
+
+    with sentry_sdk.push_scope() as scope:
+        scope.set_extra("user_input", request.text)
+        logger.info("Prediction requested")
+
+        # 1. Preprocess
+        clean_text = preprocess_text(request.text)
+
+        # 2. Vectorize
+        features = vectorizer.transform([clean_text])
+
+        # 3. Predict
+        pred_encoded = classifier.predict(features)
+
+        # 4. Decode
+        pred_label = label_encoder.inverse_transform(pred_encoded)[0]
+
+        logger.info(f"Prediction result: {pred_label}")
+        return PredictResponse(sentiment=pred_label)
 
 # Mount the frontend directory as static files
 frontend_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'frontend')
