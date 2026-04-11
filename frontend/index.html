@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,9 +8,26 @@
     <!-- Modern Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;800&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="/static/style.css">
+
+    <!-- Sentry Error Tracking and Performance Monitoring -->
+    <!-- Note: Pinning sentry sdk version 8.0.0. Update manually later if needed. -->
+    <script src="https://browser.sentry-cdn.com/8.0.0/bundle.tracing.min.js" crossorigin="anonymous"></script>
+    <script>
+        Sentry.init({
+            dsn: "{{ frontend_dsn }}",
+            environment: "development",
+            integrations: [
+                Sentry.browserTracingIntegration(),
+            ],
+            tracesSampleRate: 1.0,
+        });
+    </script>
 </head>
+
 <body>
     <div class="background-elements">
         <div class="blob blob-1"></div>
@@ -25,12 +43,14 @@
 
         <section class="glass-panel">
             <div class="input-group">
-                <textarea id="text-input" placeholder="e.g. I absolutely loved the movie, it was a masterpiece!" rows="4"></textarea>
+                <textarea id="text-input" placeholder="e.g. I absolutely loved the movie, it was a masterpiece!"
+                    rows="4"></textarea>
             </div>
-            
+
             <button id="analyze-btn" class="glow-btn">
                 <span>Analyze Emotion</span>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
                     <line x1="22" y1="2" x2="11" y2="13"></line>
                     <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                 </svg>
@@ -48,4 +68,5 @@
 
     <script src="/static/app.js"></script>
 </body>
+
 </html>

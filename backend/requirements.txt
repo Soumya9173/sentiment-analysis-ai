@@ -4,3 +4,6 @@ scikit-learn
 joblib
 pandas
 pydantic
+sentry-sdk[fastapi]
+python-dotenv
+jinja2

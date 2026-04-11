@@ -10,15 +10,32 @@ It features a high-accuracy machine learning model operating entirely locally to
 ├── train_model.py           # Standalone Python script for text preprocessing and SGD Classifier model training
 ├── models/                  # Directory containing serialized .joblib files (automatically generated)
 ├── backend/
-│   ├── main.py              # The FastAPI server providing the /predict API endpoint
-│   └── requirements.txt     # Python backend dependencies
+│   ├── main.py              # The FastAPI server with Sentry monitoring and Jinja2 templating
+│   ├── .env.example         # Example environment variables (copy this to .env)
+│   └── requirements.txt     # Python backend dependencies (FastAPI, Sentry, Jinja2)
 ├── frontend/
-│   ├── index.html           # Structure of the web interface
+│   ├── index.html           # Structure of the web interface (dynamic Sentry injection)
 │   ├── style.css            # Custom CSS highlighting dark mode, glassmorphism, and animations
 │   └── app.js               # Interaction logic communicating with the /predict endpoint
 ├── Sentiment_Analysis.ipynb # The original exploratory Jupyter Notebook (Data Exploration)
 └── train.txt                # Raw training dataset
 ```
+
+## Monitoring & Error Tracking
+
+This project is integrated with **Sentry** for full-stack error tracking and performance monitoring.
+
+### Setup Environment Variables
+To enable Sentry, create a `.env` file in the `backend/` directory based on the example:
+
+1. Copy the example file:
+   ```powershell
+   cp backend/.env.example backend/.env
+   ```
+2. Open `backend/.env` and replace the placeholders with your actual Sentry DSNs.
+
+### Verification
+You can verify the backend integration by visiting `http://127.0.0.1:8000/sentry-debug`, which will trigger an intentional test error.
 
 ## Setup & Installation
 
